@@ -9,7 +9,7 @@
 #include "esp_https_ota.h"
 #include "led_strip.h"
 
-#define RGB_LED_PIN 48
+#define RGB_LED_PIN 38
 #define WIFI_SSID "YOUR_SSID"
 #define WIFI_PASS "YOUR_PASSWORD"
 #define OTA_URL "https://192.168.1.100:8070/firmware.bin" // Server hosting the update
@@ -33,12 +33,22 @@ static void wifi_event_handler(void* arg, esp_event_base_t event_base, int32_t e
 // OTA Task
 void ota_task(void *pvParameter) {
     ESP_LOGI(TAG, "Starting OTA update from %s", OTA_URL);
-    esp_http_client_config_t config = {
+    
+    // 1. Define the HTTP connection parameters
+    esp_http_client_config_t client_config = {
         .url = OTA_URL,
         .cert_pem = NULL, // Require server certificate in production
         .skip_cert_common_name_check = true
     };
-    esp_err_t ret = esp_https_ota(&config);
+
+    // 2. Wrap it in the OTA configuration struct required by ESP-IDF v5+
+    esp_https_ota_config_t ota_config = {
+        .http_config = &client_config,
+    };
+
+    // 3. Pass the wrapper struct to the OTA function
+    esp_err_t ret = esp_https_ota(&ota_config);
+    
     if (ret == ESP_OK) {
         ESP_LOGI(TAG, "OTA Success. Rebooting...");
         esp_restart();
