@@ -93,11 +93,16 @@ void app_main(void) {
     // xTaskCreate(&ota_task, "ota_task", 8192, NULL, 5, NULL);
 
     // 4. Main Loop
-    bool led_state = false;
+    static int led_state = 0;
     while (1) {
-        led_state = !led_state;
-        if (led_state) {
-            led_strip_set_pixel(led_strip, 0, 0, 50, 0); // Green
+        led_state += 1;
+        if (led_state == 1) {
+            led_strip_set_pixel(led_strip, 50, 0, 0, 0); // Red
+        } else if (led_state == 2) {
+            led_strip_set_pixel(led_strip, 0, 50, 0, 0); // Green
+        } else if (led_state == 3) {
+            led_strip_set_pixel(led_strip, 0, 0, 50, 0); // Blue
+            led_state = 0;
         } else {
             led_strip_clear(led_strip);
         }
